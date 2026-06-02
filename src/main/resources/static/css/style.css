@@ -1,0 +1,15 @@
+/* Global Styles for NLP Platform */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+}
+
+/* Make Bootstrap styling slightly softer */
+.navbar-brand {
+    font-weight: bold;
+}

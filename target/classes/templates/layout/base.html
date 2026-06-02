@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:replace="${title}">NLP Annotation Platform</title>
+    <!-- Basic CSS injection -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Bootstrap (Optional, but highly recommended for Admin Dashboards) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Shared Navigation Bar Fragment -->
+    <nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">NLP Annotate</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- We will add dynamic links based on User Role (Admin vs Annotator) in the next milestones -->
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login">Login</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container Fragment -->
+    <!-- Other HTML pages will replace this "content" fragment with their specific code -->
+    <main class="container my-4" th:fragment="content">
+        <!-- Default Content Placeholder -->
+        <h1>Welcome to NLP Annotation</h1>
+    </main>
+
+    <!-- Shared Footer Fragment -->
+    <footer th:fragment="footer" class="bg-light text-center text-lg-start mt-auto py-3">
+        <div class="text-center p-3">
+            © 2026 NLP Annotation Platform
+        </div>
+    </footer>
+
+    <!-- Scripts Fragment -->
+    <div th:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script th:src="@{/js/main.js}"></script>
+    </div>
+</body>
+</html>
