@@ -24,7 +24,7 @@ public class Annotation {
     private AnnotationTask task;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "annotator_id", nullable = false)
+    @JoinColumn(name = "annotator_id")
     private User annotator;
 
     @Column(name = "selected_class", nullable = false)

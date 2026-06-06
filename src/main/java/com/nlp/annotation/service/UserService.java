@@ -2,6 +2,8 @@ package com.nlp.annotation.service;
 
 import com.nlp.annotation.domain.entity.User;
 import com.nlp.annotation.domain.enums.Role;
+import com.nlp.annotation.repository.AnnotationRepository;
+import com.nlp.annotation.repository.AnnotationTaskRepository;
 import com.nlp.annotation.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +28,8 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AnnotationTaskRepository annotationTaskRepository;
+    private final AnnotationRepository annotationRepository;
 
     // ──────────────────────────────────────────────
     //  CREATE
@@ -121,6 +125,12 @@ public class UserService {
     public void deleteAnnotator(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + id));
+
+        // Nullify FK references to preserve annotations and tasks
+        annotationRepository.nullifyAnnotatorByAnnotatorId(id);
+        annotationTaskRepository.nullifyAnnotatorByAnnotatorId(id);
+        log.info("Nullified annotation/task references for annotator '{}' (id={})", user.getUsername(), id);
+
         userRepository.delete(user);
         log.info("Deleted annotator '{}' (id={})", user.getUsername(), id);
     }

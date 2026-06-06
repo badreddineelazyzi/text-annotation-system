@@ -3,8 +3,10 @@ com\nlp\annotation\domain\entity\Annotation.class
 com\nlp\annotation\domain\enums\TrainingStatus.class
 com\nlp\annotation\NlpAnnotationApplication.class
 com\nlp\annotation\repository\DatasetRepository.class
+com\nlp\annotation\domain\dto\AnnotatorDto.class
 com\nlp\annotation\security\CustomUserDetails.class
 com\nlp\annotation\domain\entity\User.class
+com\nlp\annotation\controller\AnnotatorController.class
 com\nlp\annotation\domain\entity\Dataset$DatasetBuilder.class
 com\nlp\annotation\domain\entity\User$UserBuilder.class
 com\nlp\annotation\config\SecurityConfig.class
@@ -15,13 +17,16 @@ com\nlp\annotation\repository\AnnotationRepository.class
 com\nlp\annotation\domain\entity\Annotation$AnnotationBuilder.class
 com\nlp\annotation\domain\entity\TrainingRun$TrainingRunBuilder.class
 com\nlp\annotation\domain\enums\TaskStatus.class
+com\nlp\annotation\service\UserService.class
 com\nlp\annotation\repository\TrainingRunRepository.class
 com\nlp\annotation\repository\AnnotationTaskRepository.class
 com\nlp\annotation\repository\TextPairRepository.class
 com\nlp\annotation\domain\entity\AnnotationTask$AnnotationTaskBuilder.class
 com\nlp\annotation\security\CustomAuthenticationSuccessHandler.class
+com\nlp\annotation\controller\AuthController.class
 com\nlp\annotation\repository\UserRepository.class
 com\nlp\annotation\domain\entity\Dataset.class
 com\nlp\annotation\domain\entity\TrainingRun.class
+com\nlp\annotation\service\AnnotatorService.class
 com\nlp\annotation\domain\entity\TextPair$TextPairBuilder.class
 com\nlp\annotation\domain\enums\Role.class

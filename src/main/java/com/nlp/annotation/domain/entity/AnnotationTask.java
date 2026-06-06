@@ -22,7 +22,7 @@ public class AnnotationTask {
     private TextPair textPair;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "annotator_id", nullable = false)
+    @JoinColumn(name = "annotator_id")
     private User annotator;
 
     @ManyToOne(fetch = FetchType.LAZY)
