@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dataset details — NLP Annotation Platform">
+    <title th:text="'Dataset: ' + ${dataset.name} + ' — NLP Annotation Platform'">Dataset Details</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Project Styles -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <link th:href="@{/css/datasets.css}" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ===== Navbar ===== -->
+    <div th:replace="~{layout/base :: navbar}"></div>
+
+    <!-- ===== Main Content ===== -->
+    <main class="container my-4">
+
+        <!-- Page Header Card -->
+        <div class="page-header-card page-header-datasets mb-4">
+            <div class="page-header-inner">
+                <div class="page-header-text">
+                    <h1><i class="bi bi-database-fill me-2"></i><span th:text="${dataset.name}">Dataset</span></h1>
+                    <p class="mb-0" th:if="${dataset.description != null and !dataset.description.isEmpty()}"
+                       th:text="${dataset.description}">Description</p>
+                    <p class="mb-0" th:if="${dataset.description == null or dataset.description.isEmpty()}">
+                        Dataset detail view
+                    </p>
+                </div>
+                <a th:href="@{/admin/datasets}" class="btn btn-header-action">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Datasets
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- ===== Metadata Section ===== -->
+        <div class="detail-section mb-4">
+            <div class="detail-section-header">
+                <i class="bi bi-info-circle-fill me-2"></i>Metadata
+            </div>
+            <div class="detail-section-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="meta-item">
+                            <span class="meta-label">Dataset Name</span>
+                            <span class="meta-value" th:text="${dataset.name}">Name</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="meta-item">
+                            <span class="meta-label">Created</span>
+                            <span class="meta-value"
+                                  th:text="${#temporals.format(dataset.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan 2026</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="meta-item">
+                            <span class="meta-label">Total Texts</span>
+                            <span class="meta-value" th:text="${textPairs.totalElements}">0</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="meta-item">
+                            <span class="meta-label">Classification Classes</span>
+                            <div class="mt-1">
+                                <th:block th:each="cls : ${#strings.arraySplit(dataset.classesList, ';')}">
+                                    <span class="badge bg-primary-subtle text-primary-emphasis me-1"
+                                          th:text="${cls}">class</span>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Annotator Progress Section ===== -->
+        <div class="detail-section mb-4">
+            <div class="detail-section-header">
+                <i class="bi bi-people-fill me-2"></i>Assigned Annotators
+            </div>
+            <div class="detail-section-body">
+                <div th:if="${#lists.isEmpty(annotatorProgress)}" class="text-center py-3">
+                    <p class="text-muted mb-0"><i class="bi bi-person-slash me-1"></i>No annotators assigned to this dataset yet.</p>
+                </div>
+                <div th:unless="${#lists.isEmpty(annotatorProgress)}" class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Annotator</th>
+                                <th>Progress</th>
+                                <th>Tasks</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ap : ${annotatorProgress}">
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-circle-sm">
+                                            <span th:text="${#strings.toUpperCase(#strings.substring(ap.username(), 0, 1))}">A</span>
+                                        </div>
+                                        <span class="fw-semibold" th:text="${ap.username()}">username</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="progress-cell">
+                                        <div class="progress" style="height: 8px; width: 120px;">
+                                            <div class="progress-bar"
+                                                 role="progressbar"
+                                                 th:style="'width:' + ${ap.progressPercent()} + '%'"
+                                                 th:classappend="${ap.progressPercent() == 100 ? 'bg-success' : (ap.progressPercent() >= 50 ? 'bg-info' : 'bg-primary')}"
+                                                 th:attr="aria-valuenow=${ap.progressPercent()}"
+                                                 aria-valuemin="0" aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted ms-2"
+                                               th:text="${ap.progressPercent() + '%'}">0%</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted"
+                                          th:text="${ap.completedTasks() + '/' + ap.totalTasks()}">0/0</span>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#unassignModal"
+                                            th:data-annotator-id="${ap.annotatorId()}"
+                                            th:data-username="${ap.username()}">
+                                        <i class="bi bi-person-dash-fill me-1"></i>Unassign
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Text Pairs Table Section ===== -->
+        <div class="detail-section mb-4">
+            <div class="detail-section-header">
+                <i class="bi bi-file-text-fill me-2"></i>Text Pairs
+                <span class="badge bg-white text-dark ms-2" th:text="${textPairs.totalElements}">0</span>
+            </div>
+            <div class="detail-section-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 60px;">#</th>
+                                <th scope="col">Text 1</th>
+                                <th scope="col">Text 2</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${textPairs.totalElements == 0}">
+                                <td colspan="3" class="text-center py-4 text-muted">No text pairs found.</td>
+                            </tr>
+                            <tr th:each="tp, iter : ${textPairs.content}">
+                                <td>
+                                    <span class="row-index"
+                                          th:text="${textPairs.number * textPairs.size + iter.index + 1}">1</span>
+                                </td>
+                                <td>
+                                    <span th:text="${#strings.abbreviate(tp.text1, 120)}">text1</span>
+                                </td>
+                                <td>
+                                    <span th:if="${tp.text2 != null}" th:text="${#strings.abbreviate(tp.text2, 120)}">text2</span>
+                                    <span th:if="${tp.text2 == null}" class="text-muted fst-italic">— single text —</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div th:if="${textPairs.totalPages > 1}" class="d-flex justify-content-center py-3 border-top">
+                    <nav aria-label="Text pairs pagination">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item" th:classappend="${textPairs.first ? 'disabled' : ''}">
+                                <a class="page-link"
+                                   th:href="@{/admin/datasets/{id}(id=${dataset.id}, page=${textPairs.number - 1})}">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            <th:block th:each="i : ${#numbers.sequence(0, textPairs.totalPages - 1)}">
+                                <li class="page-item" th:classappend="${i == textPairs.number ? 'active' : ''}">
+                                    <a class="page-link"
+                                       th:href="@{/admin/datasets/{id}(id=${dataset.id}, page=${i})}"
+                                       th:text="${i + 1}">1</a>
+                                </li>
+                            </th:block>
+                            <li class="page-item" th:classappend="${textPairs.last ? 'disabled' : ''}">
+                                <a class="page-link"
+                                   th:href="@{/admin/datasets/{id}(id=${dataset.id}, page=${textPairs.number + 1})}">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Unassign Confirmation Modal -->
+    <div class="modal fade" id="unassignModal" tabindex="-1" aria-labelledby="unassignModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="unassignModalLabel">
+                        <i class="bi bi-person-dash-fill text-warning me-2"></i>Confirm Unassignment
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to unassign <strong id="unassignUsername"></strong> from this dataset?
+                    <br><small class="text-muted">Their existing annotations will be preserved.</small>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form id="unassignForm" method="post" class="d-inline">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-person-dash-fill me-1"></i>Unassign
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Footer ===== -->
+    <div th:replace="~{layout/base :: footer}"></div>
+
+    <!-- ===== Scripts ===== -->
+    <div th:replace="~{layout/base :: scripts}"></div>
+    <script th:inline="javascript">
+        // Wire up the unassign modal
+        const unassignModal = document.getElementById('unassignModal');
+        if (unassignModal) {
+            const datasetId = /*[[${dataset.id}]]*/ 0;
+            unassignModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const annotatorId = button.getAttribute('data-annotator-id');
+                const username = button.getAttribute('data-username');
+                document.getElementById('unassignUsername').textContent = username;
+                document.getElementById('unassignForm').action =
+                    '/admin/datasets/' + datasetId + '/unassign/' + annotatorId;
+            });
+        }
+    </script>
+</body>
+</html>
